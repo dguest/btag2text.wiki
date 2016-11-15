@@ -85,7 +85,19 @@ This should build everything, please report any errors if it doesn't. After buil
 Running The Code
 ================
 
-Producing the training datasets is complicated by the need to reweight data samples, where the reweighting depends on some information about the input files. Specifically, we need to know how many events each file contains _before_ we write out the final training ntuple. 
+Producing the training datasets is complicated by the need to reweight data samples, where the reweighting depends on some information about the input files. Specifically, we need to know how many events each file contains _before_ we write out the final training data. 
+
+This means there's an additional `xsec` (ATLAS jargon for [cross-section][1]) file that keeps track of the "metadata" which helps to calculate the weight we give to a given jet. You can look at this file in `data/xsec.txt`, it contains records of the form:
+
+```
+RS_G_hh_bbbb_c10_M300  301488  1.3181E-03  1.0000E+00   79800.0
+```
+
+here the entries are: a "short name" to the dataset (which physicists _usually_ understand), a "dataset ID" (a universal identifier), the physical cross-section for the process, the "filter efficiency" (don't worry about it), and the number of events stored in the local file. **The last entry is something we have to calculate ourselves,** see below.
+
+Also note that **if files aren't listed in here, you won't be able to use them for training**. To keep yourself from running over files we don't currently have metadata for, I'd recommend creating a new directory for input datasets, which contains simlinks to the datasets where we have metadata.
+
+[1]: https://en.wikipedia.org/wiki/Cross_section_(physics)
 
 Producing "Metadata"
 --------------------
@@ -104,4 +116,26 @@ After these jobs have run, you should see a directory called `runs/output/result
 btag-metadata-collect.py <list of files to collect metadata from>
 ```
 
-This will produce a file called `meta.json`, which is just a lookup table mapping from the dataset ID to the information we need.
+This will produce a file called `meta.json`, which is just a lookup table mapping from the dataset ID to the information we need. To merge this with the table that we'll use to produce the final dataset, use the `btag-metadata-to-xsec.py` script:
+
+```sh
+btag-metadata-to-xsec.py -m meta.json -x <path-to-xsec-file>
+```
+
+Collecting metadata is a bit labor intensive, so we check the "xsec" file into the main repository under `data/`. This file is read by the dataset dumper to calculate the weight given to each jet.
+
+Making Diagnostic Plots
+-----------------------
+
+TO BE ADDED
+
+Dumping Training Data
+---------------------
+
+Dumping the training data is now just a matter of running
+
+```
+btag-batch-submit.sh -s btag-batch-run-fatdump.sh -r inputs/
+```
+
+which is identical to the command to build metadata histograms, with the exception that `fatdist` has been replaced with `fatdump`. This will produce your datasets in `runs/output/results`. Note that if `runs/output` already exists it will be moved to `runs/output-X` where `X` is the smallest integer which hasn't been taken.
