@@ -27,10 +27,10 @@ Fortunately most of this stuff should exist on gpatlas already, and should be re
 Existing Libraries on gpatlas
 -----------------------------
 
- - To use hdf5, it should be sufficient to add `/data11/home/dguest/install/lib/hdf5/bin` to your `PATH` environment variable
- - For Eigen 3, add `~dguest/setup/gpatlas/pc` to your `PKG_CONFIG_PATH`
+ - To use hdf5, it should be sufficient to add `/data11/home/dguest/install/lib/hdf5/bin` to your `PATH` environment variable (make sure it's in the beginning so that it takes precedence over the system version)
+ - For Eigen 3, add `/data11/home/dguest/setup/gpatlas/pc` to your `PKG_CONFIG_PATH`
  - For python 3, add `/data11/home/dguest/install/lib/python/bin` to your `PATH`
- - For matplotlib and h5py (once you have hdf5 and python 3 installed), use `pip3 install <package>`
+ - For matplotlib and h5py (once you have hdf5 and python 3 installed), use `pip3 install --user <package>`
 
 We can get the remaining libraries from `/cvmfs/` (the CERN filesystem). Putting the following lines in your `.bashrc` should be sufficient:
 
