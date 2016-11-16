@@ -20,7 +20,7 @@ There are a few dependencies just to compile the C++ parts of the code:
 The various python code requires some other things:
  - Python 3
  - h5py: for reading data files
- - matplotlib: for making plots
+ - matplotlib: for making plots. **Note:** the inputs for plotting are relatively light and making plots may be significantly easier on your laptop. I recommend installing the python requirements on your laptop, downloading the inputs for plotting, and doing the plotting on your laptop.
 
 Fortunately most of this stuff should exist on gpatlas already, and should be relatively simple to install on your local setup.
 
