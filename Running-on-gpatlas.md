@@ -35,11 +35,11 @@ Existing Libraries on gpatlas
 We can get the remaining libraries from `/cvmfs/` (the CERN filesystem). Putting the following lines in your `.bashrc` should be sufficient:
 
 ```sh
-# base for most of the packages
+# base for most cvmfs packages
 ABASE=/cvmfs/atlas.cern.ch/repo/ATLASLocalRootBase/x86_64
 
-# gcc 4.8
-GCC_BASE=${ABASE}/Gcc/gcc481_x86_64_slc6/slc6/gcc48
+# gcc 4.9
+GCC_BASE=${ABASE}/Gcc/gcc493_x86_64_slc6/slc6/gcc49
 GCC_BIN=${GCC_BASE}/bin
 export PATH=${GCC_BIN}:$PATH
 export CC=$GCC_BIN/gcc
@@ -56,7 +56,7 @@ export LD_LIBRARY_PATH=$BOOST_PATH/lib:${LD_LIBRARY_PATH}
 export CPLUS_INCLUDE_PATH=$BOOST_PATH/include:${CPLUS_INCLUDE_PATH}
 
 ## root setup
-export ROOTSYS=${ABASE}/root/6.04.10-x86_64-slc6-gcc48-opt
+export ROOTSYS=${ABASE}/root/6.04.14-x86_64-slc6-gcc49-opt
 cd $ROOTSYS
 . bin/thisroot.sh
 cd ~/
