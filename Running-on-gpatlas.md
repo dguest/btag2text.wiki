@@ -62,8 +62,8 @@ cd $ROOTSYS
 cd ~/
 ```
 
-Installation
-------------
+Downloading and building
+------------------------
 
 Get the latest code from github:
 
@@ -77,10 +77,12 @@ note that you need the `--recursive` flag because this package includes a submod
 Then go to `btag2text` and type
 
 ```sh
-make
+make all
 ```
 
-This should build everything, please report any errors if it doesn't. After building, I recommend that you add the `bin/` and `scripts/` to your `PATH` environment variable.
+This should build everything, please report any errors if it doesn't. The `all` argument tells make to install add some local python module paths to your python installation: if you're not running any python scripts you can use make with no arguments. 
+
+After building, I recommend that you add the `bin/` and `scripts/` to your `PATH` environment variable.
 
 Running The Code
 ================
