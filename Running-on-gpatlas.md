@@ -144,8 +144,18 @@ btag-metadata-to-xsec.py -m meta.json -x <path-to-xsec-file>
 
 Collecting metadata is a bit labor intensive, so we check the "xsec" file into the main repository under `data/`. This file is read by the dataset dumper to calculate the weight given to each jet.
 
-Making Diagnostic Plots
------------------------
+Checking the output
+-------------------
+
+First of all, you should check the log files to make sure there aren't any errors. The error logs are stored in `runs/output/logs/stderr-*`, where the number in place of `*` corresponds to a line number in the ROOT file list. Some errors seem to be harmless. To filter out only the harmful ones, you can use something like:
+
+```sh
+egrep -v "Exceeded (step|job) memory limit" runs/output/logs/stderr-*
+```
+
+(The "Exceeded memory limit" error doesn't seem to cause any problems, but it would be nice to fix...)
+
+### Making Diagnostic Plots ###
 
 TO BE ADDED
 
