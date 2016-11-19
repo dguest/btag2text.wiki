@@ -98,7 +98,7 @@ here the entries are: a "short name" to the dataset (which physicists _usually_ 
 Running over a subset of the files
 ----------------------------------
 
-Mote that **if files aren't listed in here, you won't be able to use them for training**. This is because we need this metadata to properly reweight the samples. To run over only a subset of all the datasets, run the batch submit script in "test mode", which will build a list of inputs without submitting any jobs.
+Note that **if files aren't listed in here, you won't be able to use them for training**. This is because we need this metadata to properly reweight the samples. To run over only a subset of all the datasets, run the batch submit script in "test mode", which will build a list of inputs without submitting any jobs.
 
 ```sh
 btag-batch-submit.sh -r inputs/ -t
