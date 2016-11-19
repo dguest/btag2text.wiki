@@ -95,7 +95,25 @@ RS_G_hh_bbbb_c10_M300  301488  1.3181E-03  1.0000E+00   79800.0
 
 here the entries are: a "short name" to the dataset (which physicists _usually_ understand), a "dataset ID" (a universal identifier), the physical cross-section for the process, the "filter efficiency" (don't worry about it), and the number of events stored in the local file. **The last entry is something we have to calculate ourselves,** see below.
 
-Also note that **if files aren't listed in here, you won't be able to use them for training**. To keep yourself from running over files we don't currently have metadata for, I'd recommend creating a new directory for input datasets, which contains simlinks to the datasets where we have metadata.
+Running over a subset of the files
+----------------------------------
+
+Mote that **if files aren't listed in here, you won't be able to use them for training**. This is because we need this metadata to properly reweight the samples. To run over only a subset of all the datasets, run the batch submit script in "test mode", which will build a list of inputs without submitting any jobs.
+
+```sh
+btag-batch-submit.sh -r inputs/ -t
+```
+
+Where `inputs/` is the name of the directory where the ROOT files are stored.
+
+This should produce a text file called `root-files.txt` in your current directory. You can thin this out with standard unix utilities, i.e. `grep` or `awk`. For example, to select only RS graviton (signal) and dijet (background) samples, you can do
+
+```sh
+cat root-files.txt | egrep '(JZ.W|RS_G)' > root-files.txt.tmp
+mv root-files.txt.tmp root-files.txt
+```
+
+Alternatively you can create a new directory which contains simlinks to the datasets you want to use and run the batch submission scripts on that.
 
 [1]: https://en.wikipedia.org/wiki/Cross_section_(physics)
 
@@ -105,10 +123,10 @@ Producing "Metadata"
 Here metadata refers to the number of events in the file, and other information about data files. To collect this information we run a batch job that produces some diagnostic information alongside the event counts.
 
 ```sh
-btag-batch-submit.sh -s btag-batch-run-fatdists.sh -r inputs/
+btag-batch-submit.sh -s btag-batch-run-fatdists.sh
 ```
 
-where `inputs/` is the directory where all the input ROOT files are stored. This will build a list of root files and submit a batch job that produce histograms and metadata for all of them. Note that the outputs will be produced in the directory you call this script from, make sure you're currently on a disk with lots of space!
+This will take the existing list of root files and submit a batch job that produce histograms and metadata for all of them. Note that the outputs will be produced in the directory you call this script from, make sure you're currently on a disk with lots of space!
 
 After these jobs have run, you should see a directory called `runs/output/results` which will contain the output histograms. Now you want to collect the metadata stored in these files:
 
