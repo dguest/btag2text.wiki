@@ -150,14 +150,26 @@ Checking the output
 First of all, you should check the log files to make sure there aren't any errors. The error logs are stored in `runs/output/logs/stderr-*`, where the number in place of `*` corresponds to a line number in the ROOT file list. Some errors seem to be harmless. To filter out only the harmful ones, you can use something like:
 
 ```sh
-egrep -v "Exceeded (step|job) memory limit" runs/output/logs/stderr-*
+egrep -v "unknown branch" runs/output/logs/stderr-*
 ```
-
-(The "Exceeded memory limit" error doesn't seem to cause any problems, but it would be nice to fix...)
 
 ### Making Diagnostic Plots ###
 
-TO BE ADDED
+First you'll need to combine some of the HDF5 histogram files. First run
+
+```sh
+btag-hadd.py runs/output/results/*.h5 -d hists
+```
+
+this will combine all the histograms that are from the same physical process (given by the dataset ID). These files will be stored in `hists/`. Next you can combine them for plotting, using
+
+```sh
+btag-merge-fatjet-hists.sh -i hists -o hists.h5
+```
+
+The combined histograms will be stored in `hists.h5`. Note that if datasets are missing this will throw an error. To get around the error, you can use `-f`.
+
+Now you can produce plots from this file with `btag-draw-fatjet-hists.py hists.h5` and `btag-draw-images.py hists.h5`.
 
 Dumping Training Data
 ---------------------
