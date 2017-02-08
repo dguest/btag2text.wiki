@@ -174,10 +174,26 @@ Now you can produce plots from this file with `btag-draw-fatjet-hists.py hists.h
 Dumping Training Data
 ---------------------
 
+Datasets are written to `runs/output/results`. Note that if `runs/output` already exists it will be moved to `runs/output-X` where `X` is the smallest integer which hasn't been taken.
+
+We can dump training data as text or HDF5. We'd like to phase the text format out at some point.
+
+### For the text file format ###
+
 Dumping the training data is now just a matter of running
 
 ```
 btag-batch-submit.sh -s btag-batch-run-fatdump.sh -r inputs/
 ```
 
-which is identical to the command to build metadata histograms, with the exception that `fatdist` has been replaced with `fatdump`. This will produce your datasets in `runs/output/results`. Note that if `runs/output` already exists it will be moved to `runs/output-X` where `X` is the smallest integer which hasn't been taken.
+which is identical to the command to build metadata histograms, with the exception that `fatdist` has been replaced with `fatdump`. 
+
+### For the HDF5 format ###
+
+You can write the training data to HDF5 by running
+
+```
+btag-batch-submit-write.sh -r inputs/
+```
+
+this time no `-s` is needed because there's only script that's run internally. The jobs are launched one per _dataset_ (unlike the text file version of this command which launches multiple jobs per dataset) so some of the larger jobs will take a while (an hour or two).
