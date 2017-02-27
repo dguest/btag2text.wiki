@@ -74,12 +74,12 @@ Note that **neither of the truth flavor variables should be used in classificati
 There are several flavors of jets we're interested in, but the simplest case is to use a binary classifier where `flavor == 5` is "signal" and everything else background. 
 The more flexible approach is to create output node each flavor, which can be any of the labels in the table below:
 
-| label | physical object | typical fraction | typical categorization                    |
-| ----- | --------------- | ---------------- | ----------------------------------------- |
-| 0     | light jet       | 65%              | background                                |
-| 4     | charm jet       | 5%               | background (unless [charm tagging][ctag]) |
-| 5     | bottom jet      | 26%              | signal (unless charm tagging)             |
-| 15    | tau jet         | 3%               | background (tau discriminants are [more complicated][tau]) |
+| label | name       | abb | typical fraction | typical categorization                    |
+| ----- | ---------- | --- | ---------------- | ----------------------------------------- |
+| 0     | light jet  | u   | 65%              | background                                |
+| 4     | charm jet  | c   | 5%               | background (unless [charm tagging][ctag]) |
+| 5     | bottom jet | b   | 26%              | signal (unless charm tagging)             |
+| 15    | tau  jet   | tau | 3%               | background (tau discriminants are [more complicated][tau]) |
 
 [ctag]: https://atlas.web.cern.ch/Atlas/GROUPS/PHYSICS/PUBNOTES/ATL-PHYS-PUB-2015-001/
 [tau]: https://arxiv.org/abs/1512.05955#
@@ -92,3 +92,21 @@ discriminant = log( p_signal / sum_i (f_i * p_i) )
 
 where the sum runs over all the backgrounds and the `f_i` factors can be adjusted according to the expected background in whatever data sample we may be interested in. Some examples are given in the table above but note that these are _very_ dependant on other selection criteria that we apply to our data.
 
+#### Top Level Variables (in `jets`) ####
+
+The top level variables are the highest level of discriminant that we want to compare our final tagger with. At the moment there's only one of these:
+
+ - `mv2c10`: This is a BDT which is based on all the "high level" variables described below.
+
+**NOTE:** we do **not** want to use these as inputs except for sanity checks. We should be able to beat this with a sufficiently well tuned NN or BDT.
+
+#### High Level Variables (in `jets`) ####
+
+Some of these "high level" variables should be used as inputs, while there are others that we'd like to replace (with lower level variables).
+
+ - `ip{2,3}d_p*`: these are likelihoods from with a naive bayes classifier (IP3D or IP2D, the later isn't used much any more). In general they serve as a benchmark which we should be able to beat using track information. They can also be used as inputs for the top level algorithms.
+ - `ip3d_ntrk`: number of tracks used by IP3D.
+ - `rnnip_p{u,c,b,tau}`: recurrent network outputs from a neural network based on the IP3D inputs. This using only track variables we should be able to beat this.
+ - `mu_*`: "soft" muon variables. Atlas has a specific subsystem just for muons, and muons can be useful to find b-hadrons. We should use these as inputs to a top level algorithm.
+ - `jf_*`: these are high-level outputs from "JetFitter" which reconstructs several vertices in a b-hadron decay. These variables summarize things like invariant mass (`m`) and displacement of the reconstructed vertices, and the topology of the reconstructed decay.
+ - `sv1_*`: these are similar to the JetFitter variables, but SV1 only fits a single secondary vertex with a simpler algorithm.
