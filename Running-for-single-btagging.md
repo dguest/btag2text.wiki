@@ -102,11 +102,32 @@ The top level variables are the highest level of discriminant that we want to co
 
 #### High Level Variables (in `jets`) ####
 
-Some of these "high level" variables should be used as inputs, while there are others that we'd like to replace (with lower level variables).
+Some of these "high level" variables should be used as inputs, while there are others that we'd like to replace (with low level variables).
 
  - `ip{2,3}d_p*`: these are likelihoods from with a naive bayes classifier (IP3D or IP2D, the later isn't used much any more). In general they serve as a benchmark which we should be able to beat using track information. They can also be used as inputs for the top level algorithms.
  - `ip3d_ntrk`: number of tracks used by IP3D.
- - `rnnip_p{u,c,b,tau}`: recurrent network outputs from a neural network based on the IP3D inputs. This using only track variables we should be able to beat this.
+ - `rnnip_p{u,c,b,tau}`: recurrent network outputs from a neural network based on the IP3D inputs. This using only track variables we should be able to beat this. We call this network RNNIP.
  - `mu_*`: "soft" muon variables. Atlas has a specific subsystem just for muons, and muons can be useful to find b-hadrons. We should use these as inputs to a top level algorithm.
  - `jf_*`: these are high-level outputs from "JetFitter" which reconstructs several vertices in a b-hadron decay. These variables summarize things like invariant mass (`m`) and displacement of the reconstructed vertices, and the topology of the reconstructed decay.
  - `sv1_*`: these are similar to the JetFitter variables, but SV1 only fits a single secondary vertex with a simpler algorithm.
+
+#### Low Level Variables (in `tracks`) ####
+
+The low level variables are per-track. Some of them are used as inputs to IP3D and RNNIP. Note that "modeling" (how well simulation represents data) is an important consideration here. Variables which are badly modeled should either be avoided or we'll have to come up with a good way to mitigate the mismodeling.
+
+ - `pt`: the track pt (momentum transverse to beam line). This is not used in IP3D or RNNIP over concerns about how well data describes this variable in simulation.
+ - `deta`: the difference in `eta` between the track and the jet, i.e. (track eta) - (jet eta)
+ - `dphi`: the difference in the `phi` between track and jet (`phi` is the azimuthal angle around the beam axis)
+ - `dr`: `hypot(dphi, deta)`. This is used as an input for RNNIP. Tends to be well modeled by simulation.
+ - `ptfrac`: (track pt) / (jet pt). This is an input for RNNIP, but isn't particularly well modeled.
+ - `grade`: the IP3D track "category". This is a way of summarizing a lot of track quality information into a single integer that runs between 0 and 13. Used in IP3D. Also used in RNNIP but isn't particularly well modeled.
+ - `d0`: the amount by which the track "misses" the interaction
+     point, in the transverse to beam axis direction. We're interested
+     in this quantity because tracks that miss the interaction point
+     are more likely to come from a displaced vertex.
+ - `z0`: same as d0, but along the beam axis.
+ - `d0sig` and `z0sig`: the significance of the `d0` or `z0`, i.e. the parameter divided by the uncertainty in the parameter. For example, if `d0sig = 1` the track is one sigma (1 standard deviation) away from hitting the collision point if we assume that the only the only source of variable spread is imprecisely measured tracks. Note that this variable spread _only_ accounts for tracking precision: we have many tracks from displaced secondary vertices which are _many_ sigma from the collision point. These are used in RNNIP and IP3D.
+ - `*_ls`: "lifetime-signed" versions of the `{d,z}0*` variables. If the point of closest approach to the interaction point is in front of the interaction point with respect to the jet axis these are positive, otherwise they are negative. In general positively lifetime-signed tracks are more likely from a b-decay, but this signing convention may also wash out other information, since the non--lifetime-signed version of these _also_ have a sign which is physically meaningful.
+ - `chi2`: the chi2 for the track fit to the "hits" along the track. Bigger values mean a badly measured track.
+ - `ndf`: number of degrees of freedom for the final track fit. ATLAS fits tracks using an iterative chi2 fitter where additional hits are masked off with each successive fit.
+ - `numberOf*` and `expect*`: these are "track quality" variables which are summarized in `grade`. We probably don't need to use `grade` since these contain all the same information (and potentially more).
