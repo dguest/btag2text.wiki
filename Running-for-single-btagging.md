@@ -49,10 +49,10 @@ This script might also serve as a useful example of how to read in the informati
 In practice you probably want to dump in smaller batches and gzip the output. Assuming your HDF5 file is called `jets.h5`, it would be something like this:
 
 ```bash
-./scripts/btag-dum-hdf2text.py jets.h5 --batch-size 2000 --offset ${BATCH_NUM} | gzip - > data${BATCH_NUM}.tgz
+./scripts/btag-dum-hdf2text.py jets.h5 --batch-size 2000 --offset ${BNUM} | gzip - > data${BNUM}.tgz
 ```
 
-where `${BATCH_NUM}` should be an integer which is should be incremented in your batch system. One way to do this is to write a shell script wrapper, something like
+where `${BNUM}` should be an integer which is should be incremented in your batch system. One way to do this is to write a shell script wrapper, something like
 
 ```bash
 # print some information to keep track of what happened
@@ -65,7 +65,7 @@ cd $SLURM_SUBMIT_DIR
 mkdir -p outputs
 
 BATCH_NUM=$SLURM_ARRAY_TASK_ID
-btag-dum-hdf2text.py jets.h5 -b 2000 -o ${BATCH_NUM} | gzip -> outputs/data-${BATCH_NUM}.tgz
+btag-dum-hdf2text.py jets.h5 -b 2000 -o ${BNUM} | gzip -> outputs/data-${BNUM}.tgz
 ```
 
 Assuming this is called `submit-script.sh`, this can be submitted with 
@@ -74,7 +74,7 @@ Assuming this is called `submit-script.sh`, this can be submitted with
 sbatch -a 1-10000 -p atlas_all -c 2 submit-script.sh
 ```
 
-Here `-a` is to submit an array of jobs, which will run in parallel with different `$SLURM_ARRAY_TASK_ID`s assigned. The `-p` argument specifies the batch queue, and the `-c` specifies how many cores to reserve. Technically we're only using one core, but we reserve two because of memory and IO limits on the nodes.
+Here `-a` is to submit an array of jobs, which will run in parallel with different `$SLURM_ARRAY_TASK_ID`s assigned. This example will submit 10000 jobs numbered 1 to 10000. Note that the total events processed will be at most (n jobs) * (batch size) --- trying to process more will just launch a lot of jobs that end immediately. The `-p` argument specifies the batch queue, and the `-c` specifies how many cores to reserve. Technically we're only using one core, but we reserve two because of memory and IO limits on the nodes.
 
 Once all the jobs have run you can use `cat` to combine them, i.e.
 
