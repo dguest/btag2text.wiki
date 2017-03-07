@@ -46,10 +46,10 @@ This script might also serve as a useful example of how to read in the informati
 
 ### Running in batches ###
 
-In practice you probably want to dump in smaller batches and gzip the output, something like this:
+In practice you probably want to dump in smaller batches and gzip the output. Assuming your HDF5 file is called `jets.h5`, it would be something like this:
 
 ```bash
-./scripts/btag-dum-hdf2text.py <hdf5-file> --batch-size 2000 --offset ${BATCH_NUM} | gzip - > data${BATCH_NUM}.tgz
+./scripts/btag-dum-hdf2text.py jets.h5 --batch-size 2000 --offset ${BATCH_NUM} | gzip - > data${BATCH_NUM}.tgz
 ```
 
 where `${BATCH_NUM}` should be an integer which is should be incremented in your batch system. One way to do this is to write a shell script wrapper, something like
@@ -61,8 +61,11 @@ echo "submit from $SLURM_SUBMIT_DIR, array index $SLURM_ARRAY_TASK_ID"
 # move to the directory you submitted from
 cd $SLURM_SUBMIT_DIR
 
+# make a directory for the outputs (if there isn't one already)
+mkdir -p outputs
+
 BATCH_NUM=$SLURM_ARRAY_TASK_ID
-# insert the command to run here
+btag-dum-hdf2text.py jets.h5 -b 2000 -o ${BATCH_NUM} | gzip -> outputs/data-${BATCH_NUM}.tgz
 ```
 
 Assuming this is called `submit-script.sh`, this can be submitted with 
@@ -72,6 +75,12 @@ sbatch -a 1-10000 -p atlas_all -c 2 submit-script.sh
 ```
 
 Here `-a` is to submit an array of jobs, which will run in parallel with different `$SLURM_ARRAY_TASK_ID`s assigned. The `-p` argument specifies the batch queue, and the `-c` specifies how many cores to reserve. Technically we're only using one core, but we reserve two because of memory and IO limits on the nodes.
+
+Once all the jobs have run you can use `cat` to combine them, i.e.
+
+```bash
+cat outputs/data-*.tgz > all-data.tgz
+```
 
 What are all these variables?
 -----------------------------
