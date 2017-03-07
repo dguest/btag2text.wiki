@@ -1,6 +1,8 @@
 Running for single b-tagging
 ============================
 
+For a list of ongoing projects see this [google doc][gdoc].
+
 Preprocessing for single b-tagging is much simpler than preprocessing for H->bb tagging. All you have to do is submit one job per dataset and wait for the result, which should take a few hours (maximum).
 
 **Note:** all the scripts described here have a help flag (`-h`). Use it if you get confused!
@@ -161,8 +163,5 @@ The low level variables are per-track. Some of them are used as inputs to IP3D a
  - `ndf`: number of degrees of freedom for the final track fit. ATLAS fits tracks using an iterative chi2 fitter where additional hits are masked off with each successive fit.
  - `numberOf*` and `expect*`: these are "track quality" variables which are summarized in `grade`. We probably don't need to use `grade` since these contain all the same information (and potentially more).
 
-Projects
-========
-See this [google doc][gdoc]
 
 [gdoc]: https://docs.google.com/document/d/1nJZAfgZVr9Hm-H-q4dGN8XmGHyKlkdKGFyVDvkexITo/edit#
