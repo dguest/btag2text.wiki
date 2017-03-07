@@ -160,3 +160,9 @@ The low level variables are per-track. Some of them are used as inputs to IP3D a
  - `chi2`: the chi2 for the track fit to the "hits" along the track. Bigger values mean a badly measured track.
  - `ndf`: number of degrees of freedom for the final track fit. ATLAS fits tracks using an iterative chi2 fitter where additional hits are masked off with each successive fit.
  - `numberOf*` and `expect*`: these are "track quality" variables which are summarized in `grade`. We probably don't need to use `grade` since these contain all the same information (and potentially more).
+
+Projects
+========
+See this [google doc][gdoc]
+
+[gdoc]: https://docs.google.com/document/d/1nJZAfgZVr9Hm-H-q4dGN8XmGHyKlkdKGFyVDvkexITo/edit#
