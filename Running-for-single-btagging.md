@@ -49,7 +49,7 @@ This script might also serve as a useful example of how to read in the informati
 In practice you probably want to dump in smaller batches and gzip the output. Assuming your HDF5 file is called `jets.h5`, it would be something like this:
 
 ```bash
-./scripts/btag-dum-hdf2text.py jets.h5 --batch-size 2000 --offset ${BNUM} | gzip - > data${BNUM}.tgz
+btag-dump-hdf2text.py jets.h5 --batch-size 2000 --offset ${BNUM} | gzip - > data${BNUM}.tgz
 ```
 
 where `${BNUM}` should be an integer which is should be incremented in your batch system. One way to do this is to write a shell script wrapper, something like
@@ -64,8 +64,8 @@ cd $SLURM_SUBMIT_DIR
 # make a directory for the outputs (if there isn't one already)
 mkdir -p outputs
 
-BATCH_NUM=$SLURM_ARRAY_TASK_ID
-btag-dum-hdf2text.py jets.h5 -b 2000 -o ${BNUM} | gzip -> outputs/data-${BNUM}.tgz
+BNUM=$SLURM_ARRAY_TASK_ID
+btag-dump-hdf2text.py jets.h5 -b 2000 -o ${BNUM} | gzip -> outputs/data-${BNUM}.tgz
 ```
 
 Assuming this is called `submit-script.sh`, this can be submitted with 
