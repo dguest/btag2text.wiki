@@ -35,12 +35,41 @@ Producing Text Files
 I'd recommend working with the HDF5 files directly. If text files are useful for some reason, though, you can produce them in the "one JSON entry per line" format that we've used in the past by running
 
 ```bash
-./scripts/btag-dump-hdf2text.py <hdf5-file>
+./scripts/btag-dump-hdf2text.py <hdf5-file> --batch-size 7
 ```
 
-By default this will dump all the variables. You can also dump a subset of the variables with the `-t` and `-j` flags, and list all the variables in the file using `-d`.
+By default this will dump all the variables for the first 7 jets. You can also dump a subset of the variables with the `-t` and `-j` flags, and list all the variables in the file using `-d`. Without the `--batch-size` argument it will dump for all jets.
 
 This script might also serve as a useful example of how to read in the information in the dataset.
+
+### Running in batches ###
+
+In practice you probably want to dump in smaller batches and gzip the output, something like this:
+
+```bash
+./scripts/btag-dum-hdf2text.py <hdf5-file> --batch-size 2000 --offset ${BATCH_NUM} | gzip - > data${BATCH_NUM}.tgz
+```
+
+where `${BATCH_NUM}` should be an integer which is should be incremented in your batch system. One way to do this is to write a shell script wrapper, something like
+
+```bash
+# print some information to keep track of what happened
+echo "submit from $SLURM_SUBMIT_DIR, array index $SLURM_ARRAY_TASK_ID"
+
+# move to the directory you submitted from
+cd $SLURM_SUBMIT_DIR
+
+BATCH_NUM=$SLURM_ARRAY_TASK_ID
+# insert the command to run here
+```
+
+Assuming this is called `submit-script.sh`, this can be submitted with 
+
+```bash
+sbatch -a 1-10000 -p atlas_all -c 2 submit-script.sh
+```
+
+Here `-a` is to submit an array of jobs, which will run in parallel with different `$SLURM_ARRAY_TASK_ID`s assigned. The `-p` argument specifies the batch queue, and the `-c` specifies how many cores to reserve. Technically we're only using one core, but we reserve two because of memory and IO limits on the nodes.
 
 What are all these variables?
 -----------------------------
