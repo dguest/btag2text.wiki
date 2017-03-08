@@ -68,13 +68,13 @@ BNUM=$SLURM_ARRAY_TASK_ID
 btag-dump-hdf2text.py jets.h5 -b 2000 -o ${BNUM} | gzip -> outputs/data-${BNUM}.tgz
 ```
 
-Assuming this is called `submit-script.sh`, this can be submitted with 
+Assuming this is called `run.sh`, this can be submitted with 
 
 ```bash
-sbatch -a 1-10000 -p atlas_all -c 2 submit-script.sh
+sbatch -a 1-10000 -p atlas_all -c 2 -t 1:00:00 run.sh
 ```
 
-Here `-a` is to submit an array of jobs, which will run in parallel with different `$SLURM_ARRAY_TASK_ID`s assigned. This example will submit 10000 jobs numbered 1 to 10000. Note that the total events processed will be at most (n jobs) * (batch size) --- trying to process more will just launch a lot of jobs that end immediately. The `-p` argument specifies the batch queue, and the `-c` specifies how many cores to reserve. Technically we're only using one core, but we reserve two because of memory and IO limits on the nodes.
+Here `-a` is to submit an array of jobs, which will run in parallel with different `$SLURM_ARRAY_TASK_ID`s assigned. This example will submit 10000 jobs numbered 1 to 10000. Note that the total events processed will be at most (n jobs) * (batch size) --- trying to process more will just launch a lot of jobs that end immediately. The `-p` argument specifies the batch queue, and `-t` gives the maximum run time (walltime). Note that a longer walltime will give your job more time to finish but will also lower its priority on the queue. The `-c` specifies how many cores to reserve. Technically we're only using one core, but we reserve two because of memory and IO limits on the nodes.
 
 Once all the jobs have run you can use `cat` to combine them, i.e.
 
